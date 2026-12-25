@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --color-night: #07101b;
+  --color-panel: #101b28;
+  --color-edge: #2a3a4c;
+  --color-chalk: #f1ece2;
+  --color-mist: #a9b7c6;
+  --color-ember: #ff8b5e;
+}
+
+@layer base {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--color-night); color: var(--color-chalk); }
+  body { -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--color-ember); outline-offset: 2px; }
+}
+
+@layer components {
+  .tool {
+    @apply flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl px-2 text-[13px] font-medium text-mist transition-colors;
+  }
+  .tool[aria-pressed='true'] { @apply bg-ember/15 text-ember; }
+  .field { @apply min-h-12 w-full rounded-xl border border-edge bg-night px-3 text-base text-chalk; }
+  .primary { @apply min-h-13 w-full cursor-pointer rounded-xl bg-ember px-5 text-base font-semibold text-night disabled:cursor-wait disabled:opacity-70; }
+}

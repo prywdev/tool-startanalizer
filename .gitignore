@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Generado
+dist/
+.astro/
+.cache/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Registros, sistema y editores
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

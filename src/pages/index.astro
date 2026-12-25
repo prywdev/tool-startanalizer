@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07101b" />
+    <meta name="description" content="Apunta tu celular al cielo y descubre el nombre de cada estrella." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Firmamento</title>
+  </head>
+  <body class="font-sans">
+    <main id="stage" class="fixed inset-0 overflow-hidden">
+      <video id="video" class="absolute inset-0 h-full w-full object-cover" playsinline muted hidden></video>
+      <canvas id="gl" class="absolute inset-0 h-full w-full"></canvas>
+      <canvas id="labels" class="absolute inset-0 h-full w-full touch-none outline-none" tabindex="0" role="application"
+        aria-label="Mapa del cielo. Muévete con las flechas, acerca con más y menos, y pulsa Enter para identificar lo que está en el centro."></canvas>
+
+      <section id="intro" class="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-night via-night/80 to-transparent px-6 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <div class="pointer-events-auto mx-auto w-full max-w-md">
+          <h1 class="text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-balance">¿Qué estrella es esa?</h1>
+          <p class="mt-4 text-lg text-mist text-pretty">Apunta el celular al cielo y toca cualquier estrella para saber su nombre.</p>
+          <button id="start" class="primary mt-7" type="button" disabled>Cargando estrellas…</button>
+          <p class="mt-4 text-sm text-mist">Te pediremos permiso para usar tu ubicación y el movimiento del celular. Esos datos no salen de tu dispositivo.</p>
+        </div>
+      </section>
+
+      <div id="hud" hidden>
+        <header class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-2 px-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
+          <p id="heading" class="rounded-full bg-panel/85 px-4 py-2 text-sm font-medium tabular-nums"></p>
+          <p id="notice" role="status" class="max-w-sm rounded-xl bg-panel/90 px-4 py-2 text-center text-sm text-chalk text-pretty empty:hidden"></p>
+        </header>
+
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-lg flex-col gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <section id="card" aria-live="polite" class="pointer-events-auto rounded-2xl border border-edge bg-panel p-5" hidden>
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="card-name" class="text-2xl font-semibold tracking-tight"></h2>
+                <p id="card-sub" class="mt-0.5 text-mist"></p>
+              </div>
+              <button id="card-close" type="button" aria-label="Cerrar ficha" class="-mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-2xl leading-none text-mist">×</button>
+            </div>
+            <dl id="card-facts" class="mt-4 grid grid-cols-2 gap-x-5 gap-y-3"></dl>
+          </section>
+
+          <nav aria-label="Controles" class="pointer-events-auto flex gap-1 rounded-2xl border border-edge bg-panel p-1.5">
+            <button class="tool" id="t-follow" type="button" aria-pressed="false" hidden>Seguir</button>
+            <button class="tool" id="t-adjust" type="button" aria-pressed="false" hidden>Ajustar</button>
+            <button class="tool" id="t-lines" type="button" aria-pressed="true">Figuras</button>
+            <button class="tool" id="t-camera" type="button" aria-pressed="false">Cámara</button>
+            <button class="tool" id="t-place" type="button">Lugar</button>
+          </nav>
+        </div>
+      </div>
+
+      <dialog id="place" class="m-auto w-[min(92vw,24rem)] rounded-2xl border border-edge bg-panel p-6 text-chalk backdrop:bg-night/75">
+        <form id="place-form">
+          <h2 class="text-xl font-semibold">¿Desde dónde miras?</h2>
+          <p id="place-why" class="mt-2 text-sm text-mist">Elige una ciudad cercana o escribe tus coordenadas.</p>
+          <label class="mt-4 block text-sm">Ciudad
+            <select id="city" class="field mt-1"><option value="">Otra ubicación</option></select>
+          </label>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <label class="text-sm">Latitud<input id="lat" class="field mt-1" type="number" min="-90" max="90" step="any" required /></label>
+            <label class="text-sm">Longitud<input id="lon" class="field mt-1" type="number" min="-180" max="180" step="any" required /></label>
+          </div>
+          <button class="primary mt-5" type="submit">Usar este lugar</button>
+          <button id="gps" class="mt-2 min-h-12 w-full cursor-pointer rounded-xl text-mist" type="button">Usar mi ubicación</button>
+        </form>
+      </dialog>
+    </main>
+    <script>
+      import '../lib/app.ts';
+    </script>
+  </body>
+</html>

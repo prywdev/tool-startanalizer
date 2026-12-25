@@ -1,0 +1,15 @@
+.git
+.gitignore
+.gitattributes
+.claude
+.astro
+.cache
+.env
+.env.*
+node_modules
+dist
+tests
+*.log
+README.md
+Dockerfile
+.dockerignore
