@@ -11,7 +11,7 @@ dist/
 .env
 .env.*
 !.env.example
-.claude/settings.local.json
+.claude/
 
 # Registros, sistema y editores
 *.log

@@ -108,6 +108,25 @@ async function toggleCamera() {
   }
 }
 
+async function toggleFigures() {
+  const button = $<HTMLButtonElement>('t-figures');
+  if (!viewer.hasFigures) {
+    button.disabled = true;
+    try {
+      const res = await fetch('/data/figures.json');
+      if (!res.ok) throw new Error(String(res.status));
+      viewer.setFigures(await res.json());
+    } catch {
+      say('No pudimos cargar las figuras. Revisa tu conexión e inténtalo de nuevo.');
+      return;
+    } finally {
+      button.disabled = false;
+    }
+  }
+  viewer.showFigures = !viewer.showFigures;
+  press('t-figures', viewer.showFigures);
+}
+
 function showCard(target: Target | null) {
   $('card').hidden = !target;
   if (!target) return;
@@ -183,6 +202,7 @@ document.addEventListener('visibilitychange', () => {
 $('t-follow').addEventListener('click', () => follow(!following));
 $('t-adjust').addEventListener('click', () => adjust(!adjusting));
 $('t-lines').addEventListener('click', () => { viewer.showLines = !viewer.showLines; press('t-lines', viewer.showLines); });
+$('t-figures').addEventListener('click', toggleFigures);
 $('t-camera').addEventListener('click', toggleCamera);
 $('t-place').addEventListener('click', () => askPlace());
 $('gps').addEventListener('click', locate);

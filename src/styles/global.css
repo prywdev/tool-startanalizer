@@ -20,7 +20,7 @@
 
 @layer components {
   .tool {
-    @apply flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl px-2 text-[13px] font-medium text-mist transition-colors;
+    @apply flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl px-1 text-[12.5px] font-medium text-mist transition-colors;
   }
   .tool[aria-pressed='true'] { @apply bg-ember/15 text-ember; }
   .field { @apply min-h-12 w-full rounded-xl border border-edge bg-night px-3 text-base text-chalk; }

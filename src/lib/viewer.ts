@@ -3,6 +3,7 @@ import {
   PerspectiveCamera, Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { azAlt, bodiesAt, equatorialVector, skyMatrix, type Place, type SkyBody } from './astro.ts';
+import { FigureLayer, type FigureRow } from './figures.ts';
 import { starColor, type SkyData, type StarRow } from './catalog.ts';
 
 export type Target =
@@ -23,6 +24,7 @@ const horizonVertex = /* glsl */ `
 
 export class SkyViewer {
   showLines = true;
+  showFigures = false;
   /** Devuelve la orientación del celular, o null para moverse con el dedo. */
   orientation: ((out: Quaternion) => void) | null = null;
   onDragInSensorMode: ((radians: number) => void) | null = null;
@@ -38,6 +40,7 @@ export class SkyViewer {
   private camera = new PerspectiveCamera(62, 1, 0.1, 20);
   private sky = new Group();
   private lines: LineSegments;
+  private figures: FigureLayer | null = null;
   private dome: Mesh;
   private starMaterial: ShaderMaterial;
   private starRows: StarRow[];
@@ -133,7 +136,7 @@ export class SkyViewer {
         }`,
     }));
 
-    this.dome.renderOrder = 0; this.lines.renderOrder = 1; points.renderOrder = 2;
+    this.dome.renderOrder = 0; this.lines.renderOrder = 2; points.renderOrder = 3; // las siluetas van en 1
     for (const o of [this.dome, this.lines, points]) o.frustumCulled = false;
     this.sky.matrixAutoUpdate = false;
     this.sky.add(this.lines, points);
@@ -143,6 +146,13 @@ export class SkyViewer {
     this.resize();
     this.bindPointers();
     this.renderer.setAnimationLoop((t) => this.frame(t));
+  }
+
+  get hasFigures() { return this.figures !== null; }
+
+  setFigures(rows: FigureRow[]) {
+    this.figures = new FigureLayer(rows);
+    this.sky.add(this.figures.group);
   }
 
   setPlace(place: Place) { this.place = place; this.lastSky = -Infinity; }
@@ -297,6 +307,13 @@ export class SkyViewer {
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     this.lines.visible = this.showLines;
+    if (this.figures) {
+      this.figures.group.visible = this.showFigures;
+      if (this.showFigures) {
+        const halfView = Math.atan(Math.tan(this.fov * rad / 2) * Math.hypot(1, this.camera.aspect));
+        this.figures.update(this.camera.getWorldDirection(this.tmp), halfView);
+      }
+    }
     if (this.video) {
       const zoom = Math.tan(this.baseFov * rad / 2) / Math.tan(this.fov * rad / 2);
       this.video.style.transform = `scale(${zoom})`;
@@ -361,7 +378,7 @@ export class SkyViewer {
       const p = this.project(vector);
       if (p) text(star[7], p.x + 9, p.y + 4, 13, '#e9eef5');
     }
-    if (this.showLines) {
+    if (this.showLines || this.showFigures) {
       for (const { name, vector } of this.constellations) {
         const p = this.project(vector);
         if (p) text(name, p.x, p.y, 12, '#8fabc6', 450);
